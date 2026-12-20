@@ -5,6 +5,18 @@ import { runInNewContext } from 'node:vm';
 import { blankLedger, createCsv, importDate, listVendors, normalizeImport, readLedger, splitOverlap, vendorStatus, withdrawalReport } from '../site/records.js';
 import { findHeaderRow, reconcileBankWithdrawals, suggestColumns } from '../site/import-layout.js';
 import { parseCsv, readWorkbook } from '../site/workbook.js';
+import { makePinVerifier, verifyPin } from '../site/pin-lock.js';
+
+test('PIN 설정은 여섯 자리의 선행 0을 보존하고 올바른 PIN만 받아들인다', async () => {
+  const syntheticPin = '029846';
+  const verifier = await makePinVerifier(syntheticPin);
+  assert.match(verifier, /^v1:[0-9a-f]{32}:[0-9a-f]{64}$/);
+  assert.equal(await verifyPin(syntheticPin, verifier), true);
+  assert.equal(await verifyPin('029847', verifier), false);
+  assert.equal(await verifyPin(syntheticPin, 'invalid verifier'), false);
+  assert.notEqual(await makePinVerifier(syntheticPin), verifier);
+  await assert.rejects(makePinVerifier('29846'));
+});
 
 test('CSV 가져오기에서 쉼표, 원 단위, 물리적 행 번호를 처리한다', async () => {
   const file = new File(['거래일,입금자,입금,출금,적요\r\n2026.01.03,꽃집A,"1,100",,"꽃, 배송"\r\n2026-02-02,업체B,,200,재료\n2026-02-30,꽃집A,300,,오류'], '거래.csv');
