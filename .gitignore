@@ -1,0 +1,10 @@
+node_modules/
+*.csv
+*.xlsx
+*.xls
+*.xlsm
+*.xlsb
+*.tsv
+*.pdf
+bluegreeny-backup-*.json
+.pages-output/
