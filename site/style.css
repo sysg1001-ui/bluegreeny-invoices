@@ -34,6 +34,19 @@ a { color: inherit; }
 .sidebar nav [aria-current] [data-icon] { color: #85e1c6; }
 .storage { margin-top: auto; display: flex; align-items: flex-start; gap: 9px; padding: 14px 12px; border: 0; border-top: 1px solid #2b5051; background: transparent; color: inherit; text-align: left; font-size: 12px; }
 .storage:hover { background: #1b4143; }
+.lock-button { padding: 8px 12px; border: 0; border-radius: 8px; background: transparent; color: #bfd6d3; text-align: left; font-size: 12px; }
+.lock-button:hover { background: #1b4143; color: #fff; }
+.pin-screen { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.pin-card { width: min(100%, 390px); padding: 28px; }
+.pin-card .brand { padding: 0; margin-bottom: 22px; }
+.pin-card .brand small { color: var(--muted); }
+.pin-card h1 { font-size: 27px; }
+.pin-card p { margin: 10px 0 16px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+#pin-form { display: grid; gap: 12px; }
+#pin-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
+#pin-form input { width: 100%; min-width: 0; min-height: 43px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+#pin-form #pin-status { color: #982e32; margin: 0; font-size: 13px; }
+#pin-status:empty { display: none; }
 .storage i { width: 7px; height: 7px; border-radius: 50%; background: #76dbb8; margin-top: 5px; }
 .storage small { display: block; margin-top: 4px; color: #a6c3c1; }
 main { width: 100%; max-width: 1530px; margin: 0 auto; padding: 32px clamp(22px, 3.3vw, 58px) 0; min-width: 0; }

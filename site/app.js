@@ -4,6 +4,7 @@ import {
 } from './records.js';
 import { readWorkbook } from './workbook.js';
 import { findHeaderRow, importFields as columns, reconcileBankWithdrawals, suggestColumns } from './import-layout.js';
+import { setupPinLock } from './pin-lock.js';
 
 const icons = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -30,6 +31,7 @@ const monthFormat = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: '
 const currentMonth = monthFormat.format(new Date()).match(/\d+/g).join('-');
 const scope = new URL('./', location.href).pathname;
 const storageKey = 'bluegreeny-bank:v2:' + scope;
+const layout = byId('ledger-layout');
 const pages = Array.from(document.querySelectorAll('[data-page]'));
 const flowButtons = Array.from(document.querySelectorAll('[data-flow]'));
 const vendorSortButtons = Array.from(document.querySelectorAll('[data-vendor-sort]'));
@@ -626,13 +628,23 @@ for (const button of vendorSortButtons) {
   });
 }
 for (const id of ['report-from', 'report-to']) byId(id).addEventListener('change', renderReport);
-window.addEventListener('hashchange', () => navigate(true));
+window.addEventListener('hashchange', () => {
+  if (!layout.hidden) navigate(true);
+});
 window.addEventListener('storage', (event) => {
-  if (event.key !== null && event.key !== storageKey) return;
+  if (layout.hidden || (event.key !== null && event.key !== storageKey)) return;
   load();
   render();
   if (importDialog.open && !mapping.hidden) updatePreview(true);
 });
-load();
-render();
-navigate();
+byId('lock-ledger').addEventListener('click', () => {
+  layout.hidden = true;
+  location.reload();
+});
+window.addEventListener('pagehide', () => { layout.hidden = true; });
+setupPinLock('bluegreeny-pin:' + scope, () => {
+  load();
+  render();
+  layout.hidden = false;
+  navigate(true);
+});
