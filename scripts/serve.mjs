@@ -5,6 +5,7 @@ const types = new Map([
   ['index.html', 'text/html'], ['style.css', 'text/css'],
   ['app.js', 'text/javascript'], ['records.js', 'text/javascript'],
   ['workbook.js', 'text/javascript'],
+  ['pin-lock.js', 'text/javascript'],
   ['import-layout.js', 'text/javascript'], ['xlsx.full.min.js', 'text/javascript'],
   ['SheetJS-LICENSE.txt', 'text/plain'],
 ]);

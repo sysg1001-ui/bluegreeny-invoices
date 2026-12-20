@@ -5,6 +5,7 @@ const publicFiles = [
   'index.html',
   'style.css',
   'app.js',
+  'pin-lock.js',
   'records.js',
   'import-layout.js',
   'workbook.js',

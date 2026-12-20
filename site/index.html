@@ -11,7 +11,21 @@
 </head>
 <body>
   <a class="skip" href="#main">본문으로 이동</a>
-  <div class="layout">
+  <main class="pin-screen" id="pin-screen">
+    <section class="transactions pin-card" aria-labelledby="pin-title">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>블루그리니<small>BLUEGREENY</small></span></div>
+      <h1 id="pin-title">장부 잠금</h1>
+      <p id="pin-intro">장부의 잠금 설정을 확인하고 있습니다.</p>
+      <form id="pin-form" hidden>
+        <label>6자리 PIN <input id="pin-value" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
+        <label id="pin-confirm-row" hidden>PIN 확인 <input id="pin-confirm" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password"></label>
+        <p id="pin-status" role="status"></p>
+        <button class="primary" id="pin-submit" type="submit">잠금 해제</button>
+      </form>
+      <noscript>장부를 열려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
+    </section>
+  </main>
+  <div class="layout" id="ledger-layout" hidden>
     <aside class="sidebar" aria-label="사이드바">
       <a class="brand" href="#ledger" aria-label="블루그리니 홈"><span class="brand-mark" aria-hidden="true"></span><span>블루그리니<small>BLUEGREENY</small></span></a>
       <nav aria-label="장부 메뉴">
@@ -20,6 +34,7 @@
         <a href="#report" data-page="report"><span data-icon="file"></span>꽃집별 송금 내역</a>
       </nav>
       <button class="storage" id="data-link" type="button"><i aria-hidden="true"></i><span>데이터 관리<small>브라우저 저장 · 백업</small></span></button>
+      <button class="lock-button" id="lock-ledger" type="button">장부 잠그기</button>
     </aside>
 
     <main id="main">
