@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f7f7">
+  <title>블루그리니 | 세금계산서 관리</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./xlsx.full.min.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 이동</a>
+  <div class="layout">
+    <aside class="sidebar" aria-label="사이드바">
+      <a class="brand" href="#ledger" aria-label="블루그리니 홈"><span class="brand-mark" aria-hidden="true"></span><span>블루그리니<small>BLUEGREENY</small></span></a>
+      <nav aria-label="장부 메뉴">
+        <a href="#ledger" data-page="ledger"><span data-icon="grid"></span>입출금 내역</a>
+        <a href="#vendors" data-page="vendors"><span data-icon="users"></span>업체 마스터</a>
+        <a href="#report" data-page="report"><span data-icon="file"></span>꽃집별 송금 내역</a>
+      </nav>
+      <button class="storage" id="data-link" type="button"><i aria-hidden="true"></i><span>데이터 관리<small>브라우저 저장 · 백업</small></span></button>
+    </aside>
+
+    <main id="main">
+      <section id="page-ledger" aria-labelledby="ledger-title">
+        <header class="page-header">
+          <div><p class="breadcrumb">세금계산서 관리 <span aria-hidden="true">/</span> 장부</p><h1 id="ledger-title">입출금 내역</h1></div>
+          <button class="primary" id="open-import" type="button"><span data-icon="upload"></span>엑셀 가져오기</button>
+        </header>
+        <section class="overview" aria-labelledby="overview-title">
+          <div class="overview-art" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="overview-copy">
+            <p class="overview-kicker"><span data-icon="calendar"></span><span id="period-label"></span></p>
+            <h2 id="overview-title">입출금 현황</h2>
+            <p id="period-count"></p>
+          </div>
+          <label class="overview-filter">조회 기간 <select id="ledger-period"><option value="">전체 기간</option></select></label>
+        </section>
+        <section class="metrics" aria-label="선택한 기간의 집계">
+          <article class="metric"><span class="metric-icon purchases" data-icon="down"></span><h2>출금 합계</h2><p id="withdrawal-total"></p></article>
+          <article class="metric"><span class="metric-icon balance" data-icon="file"></span><h2>발행 대상 출금</h2><p id="eligible-total"></p><small id="eligible-count"></small></article>
+          <article class="metric"><span class="metric-icon pending" data-icon="clock"></span><h2>발행 제외 출금</h2><p id="pending-total"></p><small>업체 마스터에서 발행 여부 선택</small></article>
+          <article class="metric"><span class="metric-icon sales" data-icon="up"></span><h2>입금 합계</h2><p id="deposit-total"></p></article>
+        </section>
+        <section class="transactions" aria-labelledby="records-title">
+          <div class="section-heading"><div class="section-title"><h2 id="records-title">거래 목록</h2><span class="count" id="result-count"></span></div><button class="secondary" id="download-csv" type="button"><span data-icon="download"></span>CSV 내보내기</button></div>
+          <div class="demo-bar" id="demo-bar" hidden><p><strong>예시 장부</strong> 엑셀을 가져오면 실제 내역으로 바뀝니다.</p><button id="show-demo" type="button">예시 보기 <span data-icon="right"></span></button></div>
+          <div class="filters">
+            <div class="type-tabs" role="group" aria-label="거래 구분"><button type="button" data-flow="withdrawal" aria-pressed="true">출금</button><button type="button" data-flow="deposit" aria-pressed="false">입금</button><button type="button" data-flow="" aria-pressed="false">전체</button></div>
+            <div class="filter-fields">
+              <label class="search"><span data-icon="search"></span><span class="sr-only">거래처·적요 검색</span><input id="ledger-search" type="search" placeholder="거래처, 적요 검색"></label>
+              <label><span class="sr-only">발행 분류</span><select id="ledger-status"><option value="">모든 분류</option><option value="eligible">발행 대상</option><option value="excluded">발행 제외</option></select></label>
+            </div>
+          </div>
+          <div class="table-scroll" id="ledger-table" tabindex="0" role="region" aria-label="입출금 거래 목록">
+            <table><thead><tr><th scope="col">거래일</th><th scope="col">거래처 / 적요</th><th scope="col" class="amount">입금액</th><th scope="col" class="amount">출금액</th><th scope="col">발행 분류</th></tr></thead><tbody id="ledger-rows"></tbody></table>
+          </div>
+          <div class="pagination" id="ledger-pagination" hidden><button class="secondary" id="previous-page" type="button">이전</button><span id="page-count" aria-live="polite"></span><button class="secondary" id="next-page" type="button">다음</button></div>
+          <div class="empty" id="ledger-empty" hidden><span data-icon="file"></span><p id="ledger-empty-text"></p></div>
+        </section>
+      </section>
+
+      <section id="page-vendors" aria-labelledby="vendors-title" hidden>
+        <header class="page-header"><div><p class="breadcrumb">세금계산서 관리 <span aria-hidden="true">/</span> 업체</p><h1 id="vendors-title">업체 마스터</h1></div></header>
+        <section class="transactions" aria-labelledby="vendor-list-title">
+          <div class="section-heading"><div class="section-title"><h2 id="vendor-list-title">업체 목록</h2><span class="count" id="vendor-count"></span></div></div>
+          <p class="section-note">세금계산서 발행이 필요한 업체를 체크하세요. 체크한 업체는 꽃집별 송금 내역에 표시됩니다.</p>
+          <div class="filters"><label class="search"><span data-icon="search"></span><span class="sr-only">업체명 검색</span><input id="vendor-search" type="search" placeholder="업체명 검색"></label><label>발행 여부 <select id="vendor-status"><option value="">전체</option><option value="eligible">발행 대상</option><option value="excluded">발행 제외</option></select></label></div>
+          <div class="table-scroll" id="vendors-table" tabindex="0" role="region" aria-label="업체 목록">
+            <table>
+              <thead><tr>
+                <th scope="col" aria-sort="ascending"><button type="button" class="sort-heading" data-vendor-sort="name">받는 업체<span aria-hidden="true"></span></button></th>
+                <th scope="col" class="amount"><button type="button" class="sort-heading" data-vendor-sort="count">출금 건수<span aria-hidden="true"></span></button></th>
+                <th scope="col" class="amount"><button type="button" class="sort-heading" data-vendor-sort="total">출금 합계<span aria-hidden="true"></span></button></th>
+                <th scope="col"><button type="button" class="sort-heading" data-vendor-sort="status">발행 여부<span aria-hidden="true"></span></button></th>
+                <th scope="col">조회</th>
+              </tr></thead>
+              <tbody id="vendor-rows"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="vendors-empty" hidden><span data-icon="users"></span><p>표시할 업체가 없습니다.</p></div>
+        </section>
+      </section>
+
+      <section id="page-report" aria-labelledby="report-title" hidden>
+        <header class="page-header">
+          <div><p class="breadcrumb">세금계산서 관리 <span aria-hidden="true">/</span> 인쇄</p><h1 id="report-title">꽃집별 송금 내역</h1></div>
+          <div class="report-print-actions"><span id="print-count" class="count" aria-live="polite">인쇄 선택 0곳</span><button class="primary" id="print-report" type="button" disabled><span data-icon="printer"></span>A4 인쇄</button></div>
+        </header>
+        <div class="report-filters transactions">
+          <label>시작일 <input id="report-from" type="date"></label>
+          <label>종료일 <input id="report-to" type="date"></label>
+          <p id="report-error" class="error" role="status" hidden>종료일은 시작일 이후로 설정해 주세요.</p>
+        </div>
+        <div class="report-grid">
+          <section class="transactions" aria-labelledby="report-master-title">
+            <div class="section-heading"><div class="section-title"><h2 id="report-master-title">발행 대상 업체</h2><span class="count" id="report-vendor-count"></span></div></div>
+            <p class="section-note">업체명을 누르면 상세 내역이 열립니다. 인쇄할 업체는 왼쪽 칸에서 체크하세요.</p>
+            <div class="table-scroll report-master-table" id="report-master-table" tabindex="0" role="region" aria-label="발행 대상 업체 목록">
+              <table><thead><tr>
+                <th scope="col" class="check-column"><label class="print-all"><input type="checkbox" class="grid-check" id="print-all" aria-label="인쇄 가능한 업체 모두 선택">인쇄</label></th>
+                <th scope="col">받는 업체</th><th scope="col" class="amount">건수</th><th scope="col" class="amount">송금 합계</th>
+              </tr></thead><tbody id="report-master-rows"></tbody></table>
+            </div>
+            <div class="empty" id="report-master-empty" hidden><span data-icon="users"></span><p>업체 마스터에서 발행할 업체를 체크해 주세요.</p><a href="#vendors" class="secondary">업체 마스터</a></div>
+          </section>
+          <div id="report-detail">
+            <div class="transactions empty" id="report-detail-empty"><span data-icon="file"></span><p>업체를 선택하면 송금 내역이 표시됩니다.</p></div>
+            <div id="report-detail-content"></div>
+          </div>
+        </div>
+      </section>
+      <section id="report-print-sheets" aria-label="선택 업체 송금 명세"></section>
+      <footer>블루그리니 <span aria-hidden="true">·</span> 세금계산서 장부</footer>
+    </main>
+  </div>
+
+  <template id="report-sheet-template">
+    <article class="transactions report-sheet">
+      <header class="report-heading"><p>블루그리니 · 송금 명세</p><h2 data-sheet-name></h2><p data-sheet-period></p></header>
+      <div class="report-totals"><div><span>송금 건수</span><strong data-sheet-count></strong></div><div><span>송금 합계</span><strong data-sheet-total></strong></div></div>
+      <div class="table-scroll report-table" data-sheet-table tabindex="0" role="region" aria-label="송금 상세 내역">
+        <table><thead><tr><th scope="col">번호</th><th scope="col">송금일</th><th scope="col">적요</th><th scope="col" class="amount">송금액</th></tr></thead><tbody data-sheet-rows></tbody></table>
+      </div>
+      <div class="empty" data-sheet-empty hidden><p>선택한 기간의 송금 내역이 없습니다.</p></div>
+    </article>
+  </template>
+
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <div class="dialog-header"><h2 id="import-title">입출금 파일 가져오기</h2><button class="icon-button" type="button" data-close="import-dialog" aria-label="닫기"><span data-icon="close"></span></button></div>
+    <label class="file-input">엑셀 또는 CSV 파일 <input id="transaction-file" type="file" accept=".xls,.xlsx,.csv"></label>
+    <form id="mapping" hidden>
+      <div class="form-grid">
+        <label>시트 <select id="source-sheet"></select></label>
+        <label>열 이름이 있는 행 <select id="header-row"></select></label>
+        <label>거래일 <select name="date" required></select></label>
+        <label>거래처 · 받는 업체 <select name="vendor" required></select></label>
+        <label>입금액 <select name="deposit"></select></label>
+        <label>출금액 <select name="withdrawal"></select></label>
+        <label class="wide">또는 단일 금액 열 (양수 입금 · 음수 출금) <select name="net"></select></label>
+        <label class="wide">적요 · 메모 <select name="memo"></select></label>
+      </div>
+      <p class="import-note" id="import-summary" role="status"></p>
+      <p class="import-reconciliation" id="import-reconciliation" role="status" hidden></p>
+      <div id="import-sample" class="table-scroll" hidden>
+        <table><thead><tr><th scope="col">거래일</th><th scope="col">거래처</th><th scope="col" class="amount">입금</th><th scope="col" class="amount">출금</th></tr></thead><tbody id="import-rows"></tbody></table>
+      </div>
+      <details id="import-issues" hidden><summary>가져올 수 없는 행 보기</summary><ul id="import-issue-list"></ul></details>
+      <label class="import-check" id="skip-invalid" hidden><input type="checkbox" id="ack-invalid">오류 행을 제외하고 가져오기</label>
+      <label class="import-check" id="allow-duplicates" hidden><input type="checkbox" id="include-overlap">중복 후보도 새 거래로 추가</label>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close="import-dialog">닫기</button><button type="submit" class="primary" id="confirm-import">가져오기</button></div>
+    </form>
+    <p id="import-error" class="error" role="alert" hidden></p>
+  </dialog>
+  <dialog id="data-dialog" aria-labelledby="data-title">
+    <div class="dialog-header"><h2 id="data-title">데이터 관리</h2><button class="icon-button" type="button" data-close="data-dialog" aria-label="닫기"><span data-icon="close"></span></button></div>
+    <p>입출금과 업체 분류는 이 브라우저에 저장됩니다. 다른 기기나 브라우저로 옮길 때 JSON 백업을 사용하세요.</p>
+    <p id="data-count"></p>
+    <input id="backup-file" type="file" accept=".json,application/json" hidden>
+    <div class="data-actions"><button class="secondary" id="backup" type="button"><span data-icon="download"></span>JSON 백업</button><button class="secondary" id="restore" type="button">백업 가져오기</button><button class="danger" id="reset-data" type="button">장부 비우기</button></div>
+  </dialog>
+  <p class="toast" id="toast" role="status" hidden></p>
+  <noscript>장부를 사용하려면 JavaScript를 켜세요.</noscript>
+</body>
+</html>
